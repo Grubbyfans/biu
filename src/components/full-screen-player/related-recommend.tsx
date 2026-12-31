@@ -23,6 +23,8 @@ import { useUser } from "@/store/user";
 
 interface RelatedRecommendProps {
   playItem: PlayData;
+  /** 是否展开显示，仅展开时才请求数据 */
+  isOpen: boolean;
 }
 
 const MAX_RECOMMEND_COUNT = 8;
@@ -75,7 +77,7 @@ const getContextMenus = ({ isLogin }: { isLogin?: boolean }): ContextMenuItem[] 
   },
 ];
 
-const RelatedRecommend = ({ playItem }: RelatedRecommendProps) => {
+const RelatedRecommend = ({ playItem, isOpen }: RelatedRecommendProps) => {
   const user = useUser(s => s.user);
   const [list, setList] = useState<RelatedArchiveItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -86,6 +88,12 @@ const RelatedRecommend = ({ playItem }: RelatedRecommendProps) => {
     let canceled = false;
 
     const init = async () => {
+      if (!isOpen) {
+        setList([]);
+        setLoading(false);
+        return;
+      }
+
       if (!playItem.bvid && !playItem.aid) {
         setList([]);
         return;
@@ -120,7 +128,7 @@ const RelatedRecommend = ({ playItem }: RelatedRecommendProps) => {
     return () => {
       canceled = true;
     };
-  }, [playItem.aid, playItem.bvid]);
+  }, [playItem.aid, playItem.bvid, isOpen]);
 
   const handleAction = useCallback(async (key: string, item: RelatedArchiveItem) => {
     const nextItem = toPlayItem(item);
@@ -169,6 +177,8 @@ const RelatedRecommend = ({ playItem }: RelatedRecommendProps) => {
         break;
     }
   }, []);
+
+  if (!isOpen) return null;
 
   if (loading && !list.length) {
     return (

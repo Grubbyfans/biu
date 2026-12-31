@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Drawer, DrawerBody, DrawerContent, Image, Popover, PopoverContent, PopoverTrigger } from "@heroui/react";
-import { RiArrowDownSLine, RiArrowLeftSLine, RiSettings3Line } from "@remixicon/react";
+import { RiArrowDownSLine, RiArrowLeftSLine, RiCompass3Line, RiSettings3Line } from "@remixicon/react";
 import { useClickAway } from "ahooks";
 import clsx from "classnames";
 import { readableColor } from "color2k";
@@ -21,6 +21,7 @@ import IconButton from "../icon-button";
 import MusicPlayControl from "../music-play-control";
 import MusicPlayMode from "../music-play-mode";
 import MusicPlayProgress from "../music-play-progress";
+import OpenCommentDrawerButton from "../open-comment-drawer-button";
 import OpenPlaylistDrawerButton from "../open-playlist-drawer-button";
 import WindowAction from "../window-action";
 import { useGlassmorphism } from "./glassmorphism";
@@ -61,6 +62,7 @@ const FullScreenPlayer = () => {
   const [isPageListOpen, setIsPageListOpen] = useState(false);
   const [isUiVisible, setIsUiVisible] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isRelatedOpen, setIsRelatedOpen] = useState(false);
   const controlsRef = useRef<HTMLDivElement>(null);
   const [controlsHeight, setControlsHeight] = useState(80);
 
@@ -100,6 +102,8 @@ const FullScreenPlayer = () => {
   useEffect(() => {
     if (isOpen) {
       setIsUiVisible(true);
+    } else {
+      setIsRelatedOpen(false);
     }
   }, [isOpen]);
 
@@ -383,7 +387,7 @@ const FullScreenPlayer = () => {
                 </div>
               )}
 
-              {isUiVisible && !isLocal && (playItem.bvid || playItem.aid) && (
+              {isUiVisible && isRelatedOpen && !isLocal && (playItem.bvid || playItem.aid) && (
                 <div
                   className="window-no-drag absolute inset-x-0 z-30"
                   style={{
@@ -391,7 +395,7 @@ const FullScreenPlayer = () => {
                     transition: "bottom 300ms ease",
                   }}
                 >
-                  <RelatedRecommend playItem={playItem} />
+                  <RelatedRecommend playItem={playItem} isOpen={isRelatedOpen} />
                 </div>
               )}
 
@@ -410,6 +414,14 @@ const FullScreenPlayer = () => {
                     <MusicPlayMode />
                     <MusicPlayControl />
                     <OpenPlaylistDrawerButton />
+                    <IconButton
+                      tooltip="相关推荐"
+                      className={isRelatedOpen ? "text-primary" : undefined}
+                      onPress={() => setIsRelatedOpen(open => !open)}
+                    >
+                      <RiCompass3Line size={18} />
+                    </IconButton>
+                    {Boolean(playItem.aid) && !isLocal && <OpenCommentDrawerButton />}
                   </div>
                 </div>
               </div>

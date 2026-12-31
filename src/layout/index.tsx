@@ -4,6 +4,7 @@ import { Outlet, useLocation } from "react-router";
 
 import log from "electron-log/renderer";
 
+import CommentDrawer from "@/components/comment-drawer";
 import ConfirmModal from "@/components/confirm-modal";
 import Fallback from "@/components/error-fallback";
 import FavoritesSelectModal from "@/components/favorites-select-modal";
@@ -55,6 +56,7 @@ const Layout = () => {
       <ReleaseNoteModal />
       <PlayListDrawer />
       <FullScreenPlayer />
+      <CommentDrawer />
     </ErrorBoundary>
   );
 };

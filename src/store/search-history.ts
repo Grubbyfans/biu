@@ -9,12 +9,15 @@ export interface SearchItem {
 export interface SearchHistoryState {
   keyword: string;
   items: SearchItem[];
+  /** 仅搜索音乐分区 */
+  musicOnly: boolean;
 }
 
 export interface SearchHistoryAction {
   add: (value: string) => void;
   delete: (item: SearchItem) => void;
   clear: () => void;
+  setMusicOnly: (value: boolean) => void;
 }
 
 export const useSearchHistory = create<SearchHistoryState & SearchHistoryAction>()(
@@ -22,6 +25,7 @@ export const useSearchHistory = create<SearchHistoryState & SearchHistoryAction>
     (set, get) => ({
       keyword: "",
       items: [],
+      musicOnly: true,
       add: value => {
         const { items } = get();
         const newItem = { value, time: Date.now() };
@@ -34,10 +38,11 @@ export const useSearchHistory = create<SearchHistoryState & SearchHistoryAction>
       },
       delete: item => set(state => ({ items: state.items.filter(i => i.value !== item.value) })),
       clear: () => set({ keyword: "", items: [] }),
+      setMusicOnly: value => set({ musicOnly: value }),
     }),
     {
       name: "search-history",
-      partialize: state => ({ keyword: state.keyword, items: state.items }),
+      partialize: state => ({ keyword: state.keyword, items: state.items, musicOnly: state.musicOnly }),
     },
   ),
 );

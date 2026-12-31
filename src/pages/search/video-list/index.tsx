@@ -7,6 +7,7 @@ import Empty from "@/components/empty";
 import { getWebInterfaceWbiSearchType, type SearchVideoItem } from "@/service/web-interface-search-type";
 import { useModalStore } from "@/store/modal";
 import { usePlayList } from "@/store/play-list";
+import { useSearchHistory } from "@/store/search-history";
 import { useSettings } from "@/store/settings";
 
 import GridList from "./grid-list";
@@ -20,8 +21,9 @@ export type SearchVideoProps = {
 
 export default function SearchVideo({ keyword, getScrollElement }: SearchVideoProps) {
   const displayMode = useSettings(state => state.displayMode);
+  const musicOnly = useSearchHistory(state => state.musicOnly);
+  const setMusicOnly = useSearchHistory(state => state.setMusicOnly);
 
-  const [musicOnly, setMusicOnly] = useState(true);
   const [order, setOrder] = useState<SortOrder>("totalrank");
   const [list, setList] = useState<SearchVideoItem[]>([]);
   const [page, setPage] = useState(1);

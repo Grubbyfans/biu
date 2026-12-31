@@ -19,8 +19,8 @@ const MusicListHeader = ({ className, hidePubTime, timeTitle }: Props) => {
   return (
     <div
       className={clx(
-        "text-default-500 border-divider mb-2 grid w-full items-center gap-4 border-b text-sm",
-        isCompact ? "h-8" : "h-10 px-2",
+        "text-ink-3 border-hairline mb-1 grid w-full items-center gap-4 border-b text-xs font-medium",
+        isCompact ? "h-8" : "h-9 px-2",
         gridCols,
         className,
       )}

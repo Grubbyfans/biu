@@ -415,12 +415,12 @@ const Collection = ({ isCollapsed, onOpenAddFavorite, onOpenEditFavorite }: Prop
     }
 
     const header = !isCollapsed ? (
-      <div className="flex items-center justify-between p-2 text-sm text-zinc-500">
+      <div className="text-ink-3 flex items-center justify-between px-2 pt-4 pb-1.5 text-xs font-medium tracking-wide">
         <button
           type="button"
           aria-expanded={!isFolded}
           onClick={onToggleFolded}
-          className="hover:text-foreground flex items-center gap-1 text-sm text-zinc-500 transition-colors"
+          className="text-ink-3 hover:text-ink-1 flex items-center gap-1 text-xs font-medium transition-colors"
         >
           <RiArrowDownSLine size={16} className={`transition-transform ${isFolded ? "-rotate-90" : "rotate-0"}`} />
           <span className="whitespace-nowrap">{title}</span>

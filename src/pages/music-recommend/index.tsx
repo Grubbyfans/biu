@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
-import { addToast, Spinner, Tab, Tabs } from "@heroui/react";
+import { addToast, Tab, Tabs } from "@heroui/react";
 import { RiPlayFill } from "@remixicon/react";
 
 import AsyncButton from "@/components/async-button";
@@ -56,6 +56,39 @@ const normalizeRegionItem = (item: Archive, fallbackId: string | number): Recomm
     duration: item.duration,
   };
 };
+
+const SkeletonBlock = ({ className }: { className?: string }) => (
+  <div className={`bg-surface-3 animate-pulse rounded ${className ?? ""}`} />
+);
+
+const ListSkeleton = () => (
+  <div className="w-full space-y-1">
+    {Array.from({ length: 8 }).map((_, i) => (
+      <div key={i} className="flex items-center gap-4 px-2 py-1.5">
+        <SkeletonBlock className="h-3 w-4 shrink-0" />
+        <SkeletonBlock className="h-10 w-10 shrink-0 rounded-lg" />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <SkeletonBlock className="h-3 w-2/5" />
+          <SkeletonBlock className="h-2.5 w-1/5 opacity-70" />
+        </div>
+        <SkeletonBlock className="h-2.5 w-12 shrink-0 opacity-70" />
+        <SkeletonBlock className="h-2.5 w-8 shrink-0 opacity-70" />
+      </div>
+    ))}
+  </div>
+);
+
+const GridSkeleton = () => (
+  <div className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-4 pt-2">
+    {Array.from({ length: 8 }).map((_, i) => (
+      <div key={i} className="flex flex-col gap-2">
+        <SkeletonBlock className="aspect-video w-full rounded-xl" />
+        <SkeletonBlock className="h-3 w-4/5" />
+        <SkeletonBlock className="h-2.5 w-1/2 opacity-70" />
+      </div>
+    ))}
+  </div>
+);
 
 const MusicRecommend = () => {
   const scrollerRef = useRef<ScrollRefObject>(null);
@@ -315,11 +348,7 @@ const MusicRecommend = () => {
             onMenuAction={handleMenuAction}
           />
         )}
-        {initialLoading && list.length === 0 && (
-          <div className="flex h-[40vh] items-center justify-center">
-            <Spinner size="lg" />
-          </div>
-        )}
+        {initialLoading && list.length === 0 && (displayMode === "card" ? <GridSkeleton /> : <ListSkeleton />)}
       </div>
     </ScrollContainer>
   );

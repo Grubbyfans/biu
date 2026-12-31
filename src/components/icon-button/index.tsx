@@ -16,7 +16,7 @@ const IconButton = ({ tooltip, tooltipProps, children, className, ...props }: Pr
       radius="md"
       size="sm"
       variant="light"
-      className={twMerge("hover:text-primary text-inherit", className)}
+      className={twMerge("hover:text-primary data-[hover=true]:bg-surface-3 text-inherit transition-colors", className)}
       {...props}
     >
       {children}

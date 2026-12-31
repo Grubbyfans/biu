@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { readableColor } from "color2k";
+import { mix, readableColor, toHex } from "color2k";
 import { useShallow } from "zustand/react/shallow";
 
 import { Themes } from "@/common/constants/theme";
@@ -78,6 +78,19 @@ const Theme = ({ children }: Props) => {
       rootStyle.setProperty("--heroui-background", hexToHsl(_backgroundColor));
       const fgHex = readableColor(_backgroundColor);
       rootStyle.setProperty("--heroui-foreground", hexToHsl(fgHex));
+
+      // 弹层（Popover / Modal / Drawer / Dropdown）底色跟随自定义背景色派生，避免与 surface token 脱节
+      // 注意：color2k 的 mix 返回 rgba() 字符串，需先 toHex 再转 HSL
+      const isDark = themeName === "dark";
+      const mixTarget = isDark ? "#ffffff" : "#000000";
+      rootStyle.setProperty(
+        "--heroui-content1",
+        hexToHsl(toHex(mix(_backgroundColor, mixTarget, isDark ? 0.06 : 0.035))),
+      );
+      rootStyle.setProperty(
+        "--heroui-content2",
+        hexToHsl(toHex(mix(_backgroundColor, mixTarget, isDark ? 0.11 : 0.06))),
+      );
     }
     rootStyle.setProperty("--heroui-radius-medium", `${borderRadius}px`);
 

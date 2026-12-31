@@ -22,8 +22,8 @@ const MusicPlayProgress = memo(({ isDisabled, className, trackClassName }: Props
   const showThumb = !isDisabled && hovered;
 
   return (
-    <div className={twMerge("flex w-3/4 items-center space-x-2", className)}>
-      <div className="flex justify-center text-sm whitespace-nowrap opacity-70">
+    <div className={twMerge("flex w-3/4 items-center space-x-2.5", className)}>
+      <div className="text-ink-3 w-9 flex-none text-right text-[11px] tabular-nums transition-colors">
         {currentTime ? formatDuration(currentTime) : "-:--"}
       </div>
       <Slider
@@ -40,11 +40,11 @@ const MusicPlayProgress = memo(({ isDisabled, className, trackClassName }: Props
         onMouseLeave={() => setHovered(false)}
         className="flex-1"
         classNames={{
-          track: twMerge("h-[4px] cursor-pointer", trackClassName),
-          thumb: "w-4 h-4 bg-primary after:hidden",
+          track: twMerge("h-[5px] cursor-pointer", trackClassName),
+          thumb: "w-4 h-4 bg-primary after:hidden shadow-md shadow-primary/40",
         }}
       />
-      <span className="flex justify-center text-sm whitespace-nowrap opacity-70">
+      <span className="text-ink-3 w-9 flex-none text-[11px] tabular-nums transition-colors">
         {duration ? formatDuration(duration) : "-:--"}
       </span>
     </div>

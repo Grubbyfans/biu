@@ -22,8 +22,8 @@ function PlayBar() {
   return (
     <Card
       radius="none"
-      shadow="sm"
-      className="bg-background grid h-full grid-cols-[minmax(0,1fr)_minmax(0,3fr)_minmax(0,1fr)] px-4"
+      shadow="none"
+      className="grid h-full grid-cols-[minmax(0,1fr)_minmax(0,3fr)_minmax(0,1fr)] bg-transparent px-4"
     >
       <div className="h-full">{Boolean(playId) && <Left />}</div>
       <Center />

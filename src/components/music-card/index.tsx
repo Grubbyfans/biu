@@ -30,16 +30,24 @@ const MusicCard = memo(
     }, [duration]);
 
     return (
-      <div onClick={onPress} className="rounded-medium flex h-full w-full cursor-pointer flex-col">
+      <div onClick={onPress} className="group flex h-full w-full cursor-pointer flex-col rounded-xl">
         <ContextMenu items={menus} onAction={onMenuAction} className="grow">
           <div className="group flex h-full grow flex-col">
-            <div className="rounded-medium relative overflow-hidden">
-              <Image radius="md" removeWrapper src={cover} width="100%" height={140} params="672w_378h_1c.avif" />
+            <div className="ring-hairline group-hover:ring-hairline-strong relative overflow-hidden rounded-xl ring-1 transition-shadow">
+              <Image
+                radius="none"
+                removeWrapper
+                src={cover}
+                width="100%"
+                height={140}
+                params="672w_378h_1c.avif"
+                className="ease-emphasized transition-transform duration-500 group-hover:scale-105"
+              />
               {(playCount ?? 0) > 0 || durationText ? (
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex items-center justify-between bg-linear-to-t from-black/90 via-black/60 to-transparent p-2 text-xs text-white">
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 z-50 flex items-center justify-between bg-linear-to-t from-black/85 via-black/40 to-transparent p-2 text-[11px] text-white">
                   {(playCount ?? 0) > 0 && (
                     <div className="flex items-center gap-1">
-                      <RiYoutubeLine size={14} />
+                      <RiYoutubeLine size={13} />
                       <span>{formatNumber(playCount)}</span>
                     </div>
                   )}
@@ -47,35 +55,35 @@ const MusicCard = memo(
                 </div>
               ) : null}
               {typeof onPress === "function" && (
-                <div className="pointer-events-none absolute right-2 bottom-8 z-40 opacity-0 transition-opacity duration-200 ease-out group-hover:opacity-100">
-                  <div className="bg-primary rounded-full shadow-2xl">
-                    <div className="flex h-10 w-10 items-center justify-center">
-                      <RiPlayFill className="text-black" size={26} />
-                    </div>
+                <div className="pointer-events-none absolute inset-0 z-40 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                  <div className="bg-primary ease-emphasized flex h-10 w-10 scale-90 items-center justify-center rounded-full shadow-lg shadow-black/40 transition-transform duration-200 group-hover:scale-100">
+                    <RiPlayFill className="ml-0.5 text-black" size={22} />
                   </div>
                 </div>
               )}
             </div>
-            <div className="mt-2 line-clamp-2 w-full overflow-hidden wrap-break-word text-ellipsis">{title}</div>
+            <div className="mt-2 line-clamp-2 w-full overflow-hidden text-[13px] leading-[18px] font-medium wrap-break-word text-ellipsis">
+              {title}
+            </div>
           </div>
         </ContextMenu>
         {ownerName && (
-          <div className="text-foreground-500 mt-1 flex items-center justify-between text-sm leading-none">
+          <div className="text-ink-3 mt-1 flex items-center justify-between text-xs leading-none">
             {ownerMid ? (
               <Link
                 href={`/user/${ownerMid}`}
-                className="text-foreground-500 flex min-w-0 items-center gap-1 text-sm hover:underline"
+                className="text-ink-3 hover:text-ink-1 flex min-w-0 items-center gap-1 text-xs transition-colors hover:underline"
               >
-                <RiUserLine size={14} className="shrink-0" />
+                <RiUserLine size={13} className="shrink-0" />
                 <span className="truncate">{ownerName}</span>
               </Link>
             ) : (
-              <span className="flex min-w-0 items-center gap-1 text-sm">
-                <RiUserLine size={14} className="shrink-0" />
+              <span className="flex min-w-0 items-center gap-1 text-xs">
+                <RiUserLine size={13} className="shrink-0" />
                 <span className="truncate">{ownerName}</span>
               </span>
             )}
-            {time && <span className="text-tiny shrink-0">{formatSecondsToDate(time)}</span>}
+            {time && <span className="shrink-0 text-[11px] tabular-nums">{formatSecondsToDate(time)}</span>}
           </div>
         )}
       </div>

@@ -90,16 +90,17 @@ const SearchInput: React.FC<SearchInputProps> = ({ onFocusChange }) => {
         onClick={() => setOpen(true)}
         placeholder="搜索"
         isClearable
-        startContent={<RiSearchLine size={16} />}
+        startContent={<RiSearchLine size={16} className="text-ink-3" />}
         className="window-no-drag w-full"
         classNames={{
           inputWrapper:
-            "bg-default-400/20 dark:bg-default-500/20 hover:bg-default-400/30 dark:hover:bg-default-500/30 group-data-[focus=true]:bg-default-400/30 dark:group-data-[focus=true]:bg-default-500/30",
+            "border-hairline bg-surface-2 h-9 min-h-9 rounded-full! border shadow-none transition-colors hover:bg-surface-3 group-data-[focus=true]:border-primary/60 group-data-[focus=true]:bg-surface-3",
+          input: "text-sm",
         }}
       />
       <div
         className={classNames(
-          "bg-content2 rounded-medium absolute top-full left-0 z-100 mt-1 h-auto max-h-[80dvh] w-[360px] overflow-hidden shadow-2xl",
+          "border-hairline bg-surface-3 rounded-large shadow-float absolute top-full left-0 z-100 mt-2 h-auto max-h-[80dvh] w-[360px] overflow-hidden border",
           {
             hidden: !open,
             "flex flex-col": open,

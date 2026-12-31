@@ -35,7 +35,7 @@ const RightControl = () => {
         {hasCommentEntry && (
           <IconButton
             tooltip="评论"
-            className={clsx("h-6 w-6 min-w-6 px-0", isCommentDrawerOpen && "text-primary")}
+            className={clsx("h-7 w-7 min-w-7 px-0", isCommentDrawerOpen && "text-primary")}
             onPress={() => setCommentDrawerOpen(true)}
           >
             <RiChat3Line size={16} />
@@ -44,7 +44,7 @@ const RightControl = () => {
         {hasRelatedEntry && (
           <IconButton
             tooltip="相关推荐"
-            className={clsx("h-6 w-6 min-w-6 px-0", isRelatedPanelOpen && "text-primary")}
+            className={clsx("h-7 w-7 min-w-7 px-0", isRelatedPanelOpen && "text-primary")}
             onPress={() => {
               openFullScreenPlayer();
               setRelatedPanelOpen(true);

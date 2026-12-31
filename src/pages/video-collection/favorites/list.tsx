@@ -43,7 +43,7 @@ const FavoriteList: React.FC<FavoriteListProps> = ({
         loading={loading}
         onLoadMore={onLoadMore}
         getScrollElement={getScrollElement}
-        rowHeight={isCompact ? 36 : 64}
+        rowHeight={isCompact ? 36 : 52}
         renderItem={(item, index) => {
           const canPlay = [2, 12].includes(item.type);
 

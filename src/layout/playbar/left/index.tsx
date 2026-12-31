@@ -26,10 +26,14 @@ const LeftControl = () => {
   const isClickable = Boolean(playItem && playItem.source !== "local");
 
   return (
-    <div className="flex h-full w-full items-center justify-start space-x-2">
-      <div data-id="full-screen-player-open" className="group relative flex-none cursor-pointer" onClick={open}>
+    <div className="flex h-full w-full items-center justify-start space-x-3">
+      <div
+        data-id="full-screen-player-open"
+        className="ring-hairline group relative flex-none cursor-pointer overflow-hidden rounded-lg ring-1"
+        onClick={open}
+      >
         <Image
-          radius="md"
+          radius="none"
           src={playItem?.pageCover || playItem?.cover}
           width={56}
           height={56}
@@ -39,15 +43,15 @@ const LeftControl = () => {
           params="672w_378h_1c.avif"
           emptyPlaceholder={<RiMusic2Line />}
         />
-        <div className="text-primary absolute top-0 left-0 z-10 flex h-full w-full items-center justify-center overflow-hidden rounded-md bg-[rgba(0,0,0,0.5)] opacity-0 group-hover:opacity-100">
+        <div className="text-primary absolute top-0 left-0 z-10 flex h-full w-full items-center justify-center overflow-hidden rounded-lg bg-[rgba(0,0,0,0.5)] opacity-0 transition-opacity group-hover:opacity-100">
           <RiArrowUpSLine size={32} />
         </div>
       </div>
-      <div className="flex min-w-0 flex-col items-start space-y-1">
+      <div className="flex min-w-0 flex-col items-start space-y-0.5">
         <span className="flex w-full items-center">
           <span
             title={playItem?.pageTitle || playItem?.title}
-            className={clsx("min-w-0 flex-1 truncate", {
+            className={clsx("min-w-0 flex-1 truncate text-sm font-medium", {
               "cursor-pointer": isClickable,
               "hover:underline": isClickable,
             })}
@@ -70,7 +74,7 @@ const LeftControl = () => {
           )}
         </span>
         <span
-          className={clsx("text-foreground-500 max-w-full truncate text-sm whitespace-nowrap", {
+          className={clsx("text-ink-3 max-w-full truncate text-xs whitespace-nowrap", {
             "cursor-pointer hover:underline": Boolean(playItem?.ownerMid),
           })}
           onClick={e => {

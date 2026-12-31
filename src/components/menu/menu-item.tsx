@@ -49,7 +49,7 @@ const MenuItem: React.FC<MenuItemProps> = ({
       isActive && ActiveIcon ? (
         <ActiveIcon size={18} className="text-primary" />
       ) : Icon ? (
-        <Icon size={18} />
+        <Icon size={18} className={isActive ? "text-primary" : undefined} />
       ) : undefined;
 
     if (!collapsed && icon) {
@@ -64,7 +64,7 @@ const MenuItem: React.FC<MenuItemProps> = ({
         radius="md"
         fallback={icon}
         alt={title}
-        className="h-10 w-10 flex-none"
+        className="h-9 w-9 flex-none"
       />
     );
   }, [cover, isActive, Icon, ActiveIcon, title, collapsed]);
@@ -80,13 +80,17 @@ const MenuItem: React.FC<MenuItemProps> = ({
           as={href ? HeroLink : "button"}
           href={href}
           fullWidth
-          variant={isActive ? "flat" : "light"}
-          color={isActive ? "primary" : "default"}
+          variant="light"
+          color="default"
           onPress={onPress}
-          className={clx("w-full min-w-0 justify-center rounded-md px-0 py-1", className, dndClassName, {
-            "h-auto": collapsed,
-            "text-primary": isActive,
-          })}
+          className={clx(
+            "hover:bg-surface-2 relative h-auto w-full min-w-0 justify-center rounded-lg px-0 py-1.5 transition-colors",
+            className,
+            dndClassName,
+            {
+              "bg-primary/12! text-primary!": isActive,
+            },
+          )}
           {...(dndRest as any)}
         >
           {iconContent}
@@ -101,13 +105,21 @@ const MenuItem: React.FC<MenuItemProps> = ({
       href={href}
       fullWidth
       disableRipple
-      variant={isActive ? "flat" : "light"}
-      color={isActive ? "primary" : "default"}
+      variant="light"
+      color="default"
       onPress={onPress}
       startContent={iconContent}
-      className={twMerge("justify-start px-2 text-inherit", className, dndClassName)}
+      className={twMerge(
+        "text-ink-2 hover:bg-surface-2 data-[hover=true]:bg-surface-2! data-[hover=true]:text-ink-1! relative h-9 min-h-9 justify-start gap-2 rounded-lg px-2.5 text-sm font-normal transition-colors",
+        isActive && "bg-primary/12 text-ink-1 data-[hover=true]:bg-primary/18!",
+        className,
+        dndClassName,
+      )}
       {...(dndRest as any)}
     >
+      {isActive && (
+        <span className="bg-primary pointer-events-none absolute top-1/2 left-0 h-4 w-[3px] -translate-y-1/2 rounded-full" />
+      )}
       <span className="pointer-events-none truncate">{title}</span>
     </Button>
   );

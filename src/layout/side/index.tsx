@@ -142,7 +142,7 @@ const SideNav = () => {
   return (
     <>
       <div
-        className={clx("border-divider/30 relative flex h-full flex-none flex-col border-r-1", {
+        className={clx("border-hairline bg-surface-1 relative flex h-full flex-none flex-col border-r", {
           "transition-[width] duration-200": !isDragging,
           "transition-none": isDragging,
         })}
@@ -162,16 +162,19 @@ const SideNav = () => {
             onOpenEditFavorite={handleOpenEditFavorite}
           />
         </ScrollContainer>
-        <Button
-          size="sm"
-          isIconOnly
-          fullWidth
-          radius="none"
-          onPress={onToggleCollapsed}
-          className="bg-background border-divider/30 h-auto w-full flex-none border-y py-1"
-        >
-          {isCollapsedVisual ? <RiArrowRightDoubleLine size={16} /> : <RiArrowLeftDoubleLine size={16} />}
-        </Button>
+        <div className="flex flex-none items-center justify-end px-2 pt-1 pb-2">
+          <Button
+            size="sm"
+            isIconOnly
+            radius="full"
+            variant="light"
+            aria-label={isCollapsedVisual ? "展开侧边栏" : "折叠侧边栏"}
+            onPress={onToggleCollapsed}
+            className="text-ink-3 hover:bg-surface-3 hover:text-ink-1 h-7 w-7 min-w-0 transition-colors"
+          >
+            {isCollapsedVisual ? <RiArrowRightDoubleLine size={16} /> : <RiArrowLeftDoubleLine size={16} />}
+          </Button>
+        </div>
         <div
           className="hover:bg-foreground/10 absolute top-0 right-0 h-full w-2 cursor-col-resize bg-transparent"
           onMouseDown={onStartResize}

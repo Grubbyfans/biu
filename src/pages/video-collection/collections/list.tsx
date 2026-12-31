@@ -54,7 +54,7 @@ const SeriesList = ({ data, loading, className, getScrollElement, onMenuAction }
       <MusicListHeader />
       <VirtualPageList
         items={data}
-        rowHeight={isCompact ? 36 : 64}
+        rowHeight={isCompact ? 36 : 52}
         getScrollElement={getScrollElement}
         hasMore={false}
         loading={loading}

@@ -44,7 +44,7 @@ const PostList: React.FC<PostListProps> = ({ items, hasMore, loading, onLoadMore
         loading={loading}
         onLoadMore={onLoadMore}
         getScrollElement={getScrollElement}
-        rowHeight={isCompact ? 36 : 64}
+        rowHeight={isCompact ? 36 : 52}
         renderItem={(item, index) => {
           return (
             <MusicListItem

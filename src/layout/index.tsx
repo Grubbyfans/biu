@@ -35,11 +35,11 @@ const Layout = () => {
         log.error("[ErrorBoundary]", error, info);
       }}
     >
-      <div className="flex h-full flex-col">
+      <div className="bg-surface-0 flex h-full flex-col">
         <div className="flex min-h-0 w-full flex-1">
           <SideNav />
           <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-            <div className="h-16 flex-none">
+            <div className="border-hairline bg-surface-1/80 h-16 flex-none border-b backdrop-blur-xl">
               <Navbar />
             </div>
             <div className="min-h-0 flex-1 overflow-hidden">
@@ -47,7 +47,7 @@ const Layout = () => {
             </div>
           </div>
         </div>
-        <div className="relative z-50 h-[88px] w-full flex-none shadow-2xl">
+        <div className="border-hairline bg-surface-1/85 relative z-50 h-[88px] w-full flex-none border-t backdrop-blur-xl">
           <PlayBar />
         </div>
       </div>

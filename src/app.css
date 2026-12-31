@@ -7,6 +7,26 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * 设计 token：界面所有表面、文字、描边颜色都由 --heroui-background / --heroui-foreground 派生，
+ * 因此亮暗主题切换与用户自定义背景色都会自动适配，不需要硬编码灰阶。
+ */
+@theme inline {
+  --color-surface-0: var(--surface-0);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-hairline: var(--hairline);
+  --color-hairline-strong: var(--hairline-strong);
+  --color-ink-1: var(--ink-1);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-ink-4: var(--ink-4);
+  --shadow-panel: var(--shadow-panel-token);
+  --shadow-float: var(--shadow-float-token);
+  --ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @layer base {
   h1 {
     font-size: var(--text-2xl);
@@ -31,11 +51,48 @@
 
 :root {
   text-autospace: normal;
+
+  /* 浅色主题：surface 逐级加深 */
+  --surface-0: hsl(var(--heroui-background));
+  --surface-1: color-mix(in srgb, hsl(var(--heroui-background)) 96.5%, #000);
+  --surface-2: color-mix(in srgb, hsl(var(--heroui-background)) 92%, #000);
+  --surface-3: color-mix(in srgb, hsl(var(--heroui-background)) 85%, #000);
+  --hairline: color-mix(in srgb, hsl(var(--heroui-foreground)) 8%, transparent);
+  --hairline-strong: color-mix(in srgb, hsl(var(--heroui-foreground)) 15%, transparent);
+  --ink-1: hsl(var(--heroui-foreground));
+  --ink-2: color-mix(in srgb, hsl(var(--heroui-foreground)) 72%, transparent);
+  --ink-3: color-mix(in srgb, hsl(var(--heroui-foreground)) 52%, transparent);
+  --ink-4: color-mix(in srgb, hsl(var(--heroui-foreground)) 36%, transparent);
+  --shadow-panel-token: 0 1px 0 0 color-mix(in srgb, hsl(var(--heroui-foreground)) 6%, transparent) inset;
+  --shadow-float-token: 0 12px 32px -8px rgb(0 0 0 / 18%), 0 2px 6px rgb(0 0 0 / 8%);
+}
+
+.dark {
+  /* 深色主题：surface 逐级提亮 */
+  --surface-0: hsl(var(--heroui-background));
+  --surface-1: color-mix(in srgb, hsl(var(--heroui-background)) 96%, #fff);
+  --surface-2: color-mix(in srgb, hsl(var(--heroui-background)) 91%, #fff);
+  --surface-3: color-mix(in srgb, hsl(var(--heroui-background)) 85%, #fff);
+  --hairline: color-mix(in srgb, hsl(var(--heroui-foreground)) 7%, transparent);
+  --hairline-strong: color-mix(in srgb, hsl(var(--heroui-foreground)) 13%, transparent);
+  --shadow-panel-token: 0 1px 0 0 rgb(255 255 255 / 5%) inset;
+  --shadow-float-token: 0 16px 40px -12px rgb(0 0 0 / 65%), 0 2px 8px rgb(0 0 0 / 35%);
 }
 
 html, body, #root {
   height: 100%;
   overflow: hidden;
+}
+
+body {
+  background: var(--surface-0);
+  color: var(--ink-1);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizelegibility;
+}
+
+::selection {
+  background: color-mix(in srgb, hsl(var(--heroui-primary)) 35%, transparent);
 }
 
 .no-scrollbar {
@@ -54,9 +111,9 @@ html, body, #root {
 
 .os-scrollbar {
   --os-size: 10px;
-  --os-handle-border-radius: 2px;
-  --os-handle-bg: hsl(var(--heroui-default-300) / 90%);
-  --os-handle-bg-hover: hsl(var(--heroui-default-400) / 100%);
+  --os-handle-border-radius: 999px;
+  --os-handle-bg: var(--hairline-strong);
+  --os-handle-bg-hover: color-mix(in srgb, hsl(var(--heroui-foreground)) 26%, transparent);
 
   padding: 0;
 }

@@ -3,44 +3,28 @@ import type { AxiosResponse } from "axios";
 import axios from "axios";
 
 export const geetestInterceptors = async (response: AxiosResponse) => {
-  if (response?.data?.data?.v_voucher) {
-    const { verifyGeetest } = await import("@/common/utils/geetest");
-    const { postGaiaVGateRegister, postGaiaVGateValidate } = await import("@/service/gaia-vgate");
+  const v_voucher: string | undefined = response?.data?.data?.v_voucher;
 
-    // 获取 csrf token (bili_jct)
-    const csrf = await window.electron.getCookie("bili_jct");
+  if (v_voucher) {
+    const config = response.config;
 
-    const v_voucher = response.data.data.v_voucher;
+    // 已带 gaia_vtoken 重试过仍返回风控凭证，避免重复弹验证
+    if (config.params?.gaia_vtoken) {
+      return response;
+    }
 
-    // 1. 调用 register 接口获取极验参数
-    const getCaptchaParams = () => postGaiaVGateRegister({ v_voucher, csrf });
+    const { verifyRiskCaptcha } = await import("@/common/utils/risk-captcha");
+    const gaia_vtoken = await verifyRiskCaptcha(v_voucher);
 
-    // 2. 唤起极验验证
-    const result = await verifyGeetest(getCaptchaParams);
+    if (gaia_vtoken) {
+      config.params = { ...config.params, gaia_vtoken };
 
-    if (result) {
-      // 3. 调用 validate 接口获取 grisk_id (gaia_vtoken)
-      const validateRes = await postGaiaVGateValidate({
-        challenge: result.challenge,
-        token: result.token,
-        validate: result.validate,
-        seccode: result.seccode,
-        csrf,
-      });
+      // Cookie 加入 x-bili-gaia-vtoken
+      await window.electron.setCookie("x-bili-gaia-vtoken", gaia_vtoken);
 
-      if (validateRes.code === 0 && validateRes.data?.grisk_id) {
-        const gaia_vtoken = validateRes.data.grisk_id;
-        const config = response.config;
-
-        // 4. 原 URL 参数加入 gaia_vtoken
-        config.params = { ...config.params, gaia_vtoken };
-
-        // 5. Cookie 加入 x-bili-gaia-vtoken
-        await window.electron.setCookie("x-bili-gaia-vtoken", gaia_vtoken);
-
-        return axios(config);
-      }
+      return axios(config);
     }
   }
+
   return response;
 };

@@ -1,0 +1,16 @@
+src/pages/search/video-list/index.tsx
+  h_7f20b2a03eb3b6 10,24-25
+src/store/search-history.ts
+  h_7f20b2a03eb3b6 12-13,20,28,41,45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "892fd8d5a02579eb6b98bd28a0bc4ad3c0906f12",
+  "prompts": {},
+  "humans": {
+    "h_7f20b2a03eb3b6": {
+      "author": "周康 <1412873631@qq.com>"
+    }
+  }
+}

@@ -1,7 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { Drawer, DrawerBody, DrawerContent, Image, Popover, PopoverContent, PopoverTrigger } from "@heroui/react";
-import { RiArrowDownSLine, RiArrowLeftSLine, RiCompass3Line, RiSettings3Line } from "@remixicon/react";
+import {
+  RiArrowDownSLine,
+  RiArrowLeftSLine,
+  RiChat3Line,
+  RiClosedCaptioningLine,
+  RiCompass3Line,
+  RiSettings3Line,
+} from "@remixicon/react";
 import { useClickAway } from "ahooks";
 import clsx from "classnames";
 import { readableColor } from "color2k";
@@ -17,11 +24,11 @@ import { usePlayList } from "@/store/play-list";
 import { useSettings } from "@/store/settings";
 
 import Empty from "../empty";
-import IconButton from "../icon-button";
+import IconButton, { circleIconButtonClass } from "../icon-button";
 import MusicPlayControl from "../music-play-control";
 import MusicPlayMode from "../music-play-mode";
 import MusicPlayProgress from "../music-play-progress";
-import OpenCommentDrawerButton from "../open-comment-drawer-button";
+import MusicVolume from "../music-volume";
 import OpenPlaylistDrawerButton from "../open-playlist-drawer-button";
 import WindowAction from "../window-action";
 import { useGlassmorphism } from "./glassmorphism";
@@ -34,6 +41,10 @@ const platform = window.electron.getPlatform();
 const FullScreenPlayer = () => {
   const isOpen = useModalStore(s => s.isFullScreenPlayerOpen);
   const close = useModalStore(s => s.closeFullScreenPlayer);
+  const isRelatedOpen = useModalStore(s => s.isRelatedPanelOpen);
+  const setIsRelatedOpen = useModalStore(s => s.setRelatedPanelOpen);
+  const isCommentDrawerOpen = useModalStore(s => s.isCommentDrawerOpen);
+  const setCommentDrawerOpen = useModalStore(s => s.setCommentDrawerOpen);
   const { playId, list } = usePlayList(
     useShallow(state => ({
       playId: state.playId,
@@ -42,6 +53,8 @@ const FullScreenPlayer = () => {
   );
   const primaryColor = useSettings(s => s.primaryColor);
   const themeMode = useSettings(s => s.themeMode);
+  const desktopLyricsEnabled = useSettings(s => s.desktopLyricsEnabled);
+  const updateSettings = useSettings(s => s.update);
   const { showLyrics, showSpectrum, showCover, showBlurredBackground, backgroundColor, spectrumColor, lyricsColor } =
     useFullScreenPlayerSettings(
       useShallow(s => ({
@@ -60,14 +73,13 @@ const FullScreenPlayer = () => {
   const [windowWidth, setWindowWidth] = useState(typeof window !== "undefined" ? window.innerWidth : 1000);
   const [windowHeight, setWindowHeight] = useState(typeof window !== "undefined" ? window.innerHeight : 800);
   const [isPageListOpen, setIsPageListOpen] = useState(false);
-  const [isUiVisible, setIsUiVisible] = useState(false);
+  // 播放控制栏与右侧按钮常显，不随鼠标静止自动隐藏
+  const isUiVisible = true;
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isRelatedOpen, setIsRelatedOpen] = useState(false);
   const controlsRef = useRef<HTMLDivElement>(null);
   const [controlsHeight, setControlsHeight] = useState(80);
 
   const pageListRef = useRef<HTMLDivElement>(null);
-  const hideUiTimeoutRef = useRef<number | null>(null);
 
   useClickAway(() => {
     if (isPageListOpen) {
@@ -91,51 +103,10 @@ const FullScreenPlayer = () => {
   }, [isOpen]);
 
   useEffect(() => {
-    return () => {
-      if (hideUiTimeoutRef.current) {
-        window.clearTimeout(hideUiTimeoutRef.current);
-        hideUiTimeoutRef.current = null;
-      }
-    };
-  }, []);
-
-  useEffect(() => {
-    if (isOpen) {
-      setIsUiVisible(true);
-    } else {
+    if (!isOpen) {
       setIsRelatedOpen(false);
     }
   }, [isOpen]);
-
-  useEffect(() => {
-    if (!isUiVisible && isSettingsOpen) {
-      setIsSettingsOpen(false);
-    }
-  }, [isUiVisible, isSettingsOpen]);
-
-  const handleMouseEnter = () => {
-    if (hideUiTimeoutRef.current) {
-      window.clearTimeout(hideUiTimeoutRef.current);
-      hideUiTimeoutRef.current = null;
-    }
-    if (!isUiVisible) {
-      setIsUiVisible(true);
-    }
-  };
-
-  const scheduleHideUi = (delay: number) => {
-    if (isSettingsOpen) return;
-    if (hideUiTimeoutRef.current) {
-      window.clearTimeout(hideUiTimeoutRef.current);
-    }
-    hideUiTimeoutRef.current = window.setTimeout(() => {
-      setIsUiVisible(false);
-    }, delay);
-  };
-
-  const handleMouseLeave = () => {
-    scheduleHideUi(3000);
-  };
 
   const coverSrc = playItem?.pageCover || playItem?.cover;
   const { effectsProfile, bgLayerA, bgLayerB, activeBgLayer, cssVars } = useGlassmorphism(
@@ -194,6 +165,32 @@ const FullScreenPlayer = () => {
   const waveformWidth = Math.min(640, Math.max(400, Math.round(windowWidth * 0.5)));
   const waveformBarCount = Math.max(48, Math.min(128, Math.round(waveformWidth / 7.5)));
 
+  const rightActions = (
+    <>
+      {Boolean(playItem.aid) && !isLocal && (
+        <IconButton
+          tooltip="评论"
+          className={clsx(circleIconButtonClass, isCommentDrawerOpen && "text-primary")}
+          onPress={() => setCommentDrawerOpen(true)}
+        >
+          <RiChat3Line size={16} />
+        </IconButton>
+      )}
+      {!isLocal && (playItem.bvid || playItem.aid) && (
+        <IconButton
+          tooltip="相关推荐"
+          className={clsx(circleIconButtonClass, isRelatedOpen && "text-primary")}
+          onPress={() => {
+            setIsRelatedOpen(!isRelatedOpen);
+            setIsPageListOpen(false);
+          }}
+        >
+          <RiCompass3Line size={16} />
+        </IconButton>
+      )}
+    </>
+  );
+
   return (
     <Drawer
       isOpen={isOpen}
@@ -218,17 +215,7 @@ const FullScreenPlayer = () => {
           !isOpen ? (
             <Empty />
           ) : (
-            <DrawerBody
-              className="group/player relative flex flex-row gap-0 overflow-hidden bg-transparent p-0"
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
-              onMouseMove={() => {
-                if (!isUiVisible) {
-                  setIsUiVisible(true);
-                }
-                scheduleHideUi(3000);
-              }}
-            >
+            <DrawerBody className="group/player relative flex flex-row gap-0 overflow-hidden bg-transparent p-0">
               {!showBlurredBackground && (
                 <div aria-hidden className="absolute inset-0 -z-10" style={{ backgroundColor: backgroundColor }} />
               )}
@@ -302,16 +289,7 @@ const FullScreenPlayer = () => {
                   <h2 className="truncate text-xl select-none">{playItem.pageTitle || playItem.title}</h2>
                   <Popover
                     isOpen={isSettingsOpen && isUiVisible}
-                    onOpenChange={open => {
-                      setIsSettingsOpen(open);
-                      if (open) {
-                        if (hideUiTimeoutRef.current) {
-                          window.clearTimeout(hideUiTimeoutRef.current);
-                          hideUiTimeoutRef.current = null;
-                        }
-                        setIsUiVisible(true);
-                      }
-                    }}
+                    onOpenChange={setIsSettingsOpen}
                     placement="bottom-start"
                   >
                     <PopoverTrigger>
@@ -363,7 +341,12 @@ const FullScreenPlayer = () => {
                       !showCover ? "flex items-center justify-center" : "",
                     )}
                   >
-                    <Lyrics color={lyricsColor} centered={!showCover} showControls={isUiVisible} />
+                    <Lyrics
+                      color={lyricsColor}
+                      centered={!showCover}
+                      showControls={isUiVisible}
+                      controlsExtra={rightActions}
+                    />
                   </div>
                 )}
               </div>
@@ -387,15 +370,19 @@ const FullScreenPlayer = () => {
                 </div>
               )}
 
-              {isUiVisible && isRelatedOpen && !isLocal && (playItem.bvid || playItem.aid) && (
+              {!isLocal && (playItem.bvid || playItem.aid) && (
                 <div
-                  className="window-no-drag absolute inset-x-0 z-30"
-                  style={{
-                    bottom: controlsHeight + (showSpectrum ? 76 : 16),
-                    transition: "bottom 300ms ease",
-                  }}
+                  className={`window-no-drag absolute top-1/2 right-3 z-30 -translate-y-1/2 transition-all duration-300 ease-out ${
+                    isUiVisible && isRelatedOpen
+                      ? "translate-x-0 opacity-100"
+                      : "pointer-events-none translate-x-full opacity-0"
+                  }`}
                 >
-                  <RelatedRecommend playItem={playItem} isOpen={isRelatedOpen} />
+                  <RelatedRecommend
+                    playItem={playItem}
+                    isOpen={isRelatedOpen}
+                    onClose={() => setIsRelatedOpen(false)}
+                  />
                 </div>
               )}
 
@@ -408,29 +395,39 @@ const FullScreenPlayer = () => {
                     : "pointer-events-none translate-y-full opacity-0",
                 )}
               >
-                <div className="mx-auto mb-4 flex w-full max-w-6xl flex-col items-center gap-2 px-12">
+                <div className="relative mx-auto mb-4 flex w-full max-w-6xl flex-col items-center gap-2 px-12">
                   <MusicPlayProgress className="w-full" trackClassName="h-[6px]" />
                   <div className="flex w-full items-center justify-center space-x-4">
-                    <MusicPlayMode />
-                    <MusicPlayControl />
-                    <OpenPlaylistDrawerButton />
+                    <MusicPlayMode className={circleIconButtonClass} />
+                    <MusicPlayControl className={circleIconButtonClass} />
+                    <OpenPlaylistDrawerButton className={circleIconButtonClass} />
                     <IconButton
-                      tooltip="相关推荐"
-                      className={isRelatedOpen ? "text-primary" : undefined}
-                      onPress={() => setIsRelatedOpen(open => !open)}
+                      tooltip="桌面歌词"
+                      className={clsx(circleIconButtonClass, desktopLyricsEnabled && "text-primary")}
+                      onPress={() => {
+                        const next = !desktopLyricsEnabled;
+                        updateSettings({ desktopLyricsEnabled: next });
+                        window.electron?.toggleDesktopLyrics?.();
+                      }}
                     >
-                      <RiCompass3Line size={18} />
+                      <RiClosedCaptioningLine size={18} />
                     </IconButton>
-                    {Boolean(playItem.aid) && !isLocal && <OpenCommentDrawerButton />}
+                    <MusicVolume className={circleIconButtonClass} />
                   </div>
                 </div>
+                {!(showLyrics && !isLocal) && (
+                  <div className="absolute right-2 bottom-2 z-10 flex flex-col items-center gap-1">{rightActions}</div>
+                )}
               </div>
 
-              {isUiVisible && playItem.hasMultiPart && !isPageListOpen && (
+              {isUiVisible && playItem.hasMultiPart && !isPageListOpen && !isRelatedOpen && (
                 <div className="absolute top-1/2 right-0 z-20 -translate-y-1/2">
                   <IconButton
                     className="h-24 w-6 min-w-0 rounded-l-xl rounded-r-none bg-white/10 px-0 backdrop-blur-md transition-colors hover:bg-white/20"
-                    onPress={() => setIsPageListOpen(!isPageListOpen)}
+                    onPress={() => {
+                      setIsPageListOpen(true);
+                      setIsRelatedOpen(false);
+                    }}
                     tooltip="显示分集列表"
                     tooltipProps={{
                       placement: "left",

@@ -1,5 +1,8 @@
 import { BrowserWindow, ipcMain } from "electron";
 
+import type { DesktopLyricsPayload } from "./types";
+
+import { createDesktopLyrics, desktopLyrics, destroyDesktopLyrics, isDesktopLyricsVisible } from "../desktop-lyrics";
 import { createMiniPlayer, destroyMiniPlayer, miniPlayer } from "../mini-player";
 import { channel } from "./channel";
 
@@ -49,5 +52,22 @@ export function registerWindowHandlers({ getMainWindow }) {
   ipcMain.on(channel.window.toggleDevTools, event => {
     const win = BrowserWindow.fromWebContents(event.sender);
     win?.webContents.toggleDevTools();
+  });
+
+  // 开关桌面歌词窗口
+  ipcMain.handle(channel.desktopLyrics.toggle, () => {
+    if (isDesktopLyricsVisible()) {
+      destroyDesktopLyrics();
+      return false;
+    }
+    createDesktopLyrics();
+    return true;
+  });
+
+  // 主窗口渲染进程 -> 主进程 -> 桌面歌词窗口 转发当前歌词行
+  ipcMain.on(channel.desktopLyrics.sync, (_, payload: DesktopLyricsPayload) => {
+    if (desktopLyrics && !desktopLyrics.isDestroyed()) {
+      desktopLyrics.webContents.send(channel.desktopLyrics.sync, payload);
+    }
   });
 }

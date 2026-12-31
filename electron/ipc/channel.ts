@@ -90,4 +90,8 @@ export const channel = {
     isFullScreen: "window:is-full-screen",
     toggleDevTools: "window:toggle-dev-tools",
   },
+  desktopLyrics: {
+    toggle: "desktop-lyrics:toggle",
+    sync: "desktop-lyrics:sync",
+  },
 };

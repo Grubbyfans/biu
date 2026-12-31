@@ -38,4 +38,6 @@ interface AppSettings {
   reportPlayHistory: boolean;
   /** 本地音乐目录列表 */
   localMusicDirs: string[];
+  /** 桌面歌词开关 */
+  desktopLyricsEnabled: boolean;
 }

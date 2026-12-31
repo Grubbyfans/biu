@@ -6,6 +6,9 @@ interface Props extends Omit<ButtonProps, "startContent"> {
   tooltipProps?: TooltipProps;
 }
 
+/** 全屏播放器深色浮层中使用的圆形按钮样式（与歌词控件列一致） */
+export const circleIconButtonClass = "min-w-0 rounded-full bg-foreground/20 text-foreground hover:bg-foreground/30";
+
 const IconButton = ({ tooltip, tooltipProps, children, className, ...props }: Props) => {
   const button = (
     <Button

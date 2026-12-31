@@ -42,6 +42,7 @@ const OffsetControl = ({ value, min = -5000, max = 5000, onChange, onOpenChange 
           size="sm"
           variant="light"
           aria-label="调整歌词偏移"
+          title="调整歌词偏移"
           className="bg-foreground/20 text-foreground hover:bg-foreground/30 min-w-0 rounded-full text-xs font-semibold"
         >
           <RiTimeLine size={16} />

@@ -1,6 +1,7 @@
 import React from "react";
 
 import { Tooltip, Switch } from "@heroui/react";
+import { twMerge } from "tailwind-merge";
 
 import { getPlayModeList, PlayMode } from "@/common/constants/audio";
 import IconButton from "@/components/icon-button";
@@ -8,13 +9,14 @@ import { usePlayList } from "@/store/play-list";
 
 const PlayModeList = getPlayModeList(18);
 
-const MusicPlayMode = () => {
+const MusicPlayMode = ({ className }: { className?: string }) => {
   const playMode = usePlayList(s => s.playMode);
   const togglePlayMode = usePlayList(s => s.togglePlayMode);
   const shouldKeepPagesOrderInRandomPlayMode = usePlayList(s => s.shouldKeepPagesOrderInRandomPlayMode);
   const setShouldKeepPagesOrderInRandomPlayMode = usePlayList(s => s.setShouldKeepPagesOrderInRandomPlayMode);
   const [isOpen, setIsOpen] = React.useState(false);
   const closeTimer = React.useRef<number | null>(null);
+  const currentMode = PlayModeList.find(item => item.value === playMode);
 
   const openPopover = () => {
     if (closeTimer.current) {
@@ -55,21 +57,26 @@ const MusicPlayMode = () => {
         }
       >
         <IconButton
-          className="flex-none"
+          className={twMerge("flex-none", className)}
           aria-label="播放模式"
           onPress={togglePlayMode}
           onMouseEnter={openPopover}
           onMouseLeave={closePopoverWithDelay}
         >
-          {PlayModeList.find(item => item.value === playMode)?.icon}
+          {currentMode?.icon}
         </IconButton>
       </Tooltip>
     );
   }
 
   return (
-    <IconButton className="flex-none" aria-label="播放模式" onPress={togglePlayMode}>
-      {PlayModeList.find(item => item.value === playMode)?.icon}
+    <IconButton
+      className={twMerge("flex-none", className)}
+      aria-label="播放模式"
+      tooltip={currentMode?.desc ?? "播放模式"}
+      onPress={togglePlayMode}
+    >
+      {currentMode?.icon}
     </IconButton>
   );
 };

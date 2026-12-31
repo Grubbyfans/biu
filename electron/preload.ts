@@ -235,6 +235,29 @@ const api: ElectronAPI = {
   },
   // 清除文件下载任务列表
   clearMediaDownloadTaskList: () => ipcRenderer.invoke(channel.download.clear),
+  // 开关桌面歌词窗口
+  toggleDesktopLyrics: () => ipcRenderer.invoke(channel.desktopLyrics.toggle),
+  // 同步当前歌词行到桌面歌词窗口
+  syncDesktopLyrics: payload => {
+    try {
+      ipcRenderer.send(channel.desktopLyrics.sync, payload);
+    } catch (error) {
+      console.error("[preload] 同步桌面歌词失败:", error);
+    }
+  },
+  // 桌面歌词窗口订阅当前歌词行
+  onDesktopLyricsUpdate: cb => {
+    const handler = (_, payload: DesktopLyricsPayload) => {
+      try {
+        cb(payload);
+      } catch (error) {
+        console.error("[preload] 桌面歌词回调失败:", error);
+      }
+    };
+
+    ipcRenderer.on(channel.desktopLyrics.sync, handler);
+    return () => ipcRenderer.removeListener(channel.desktopLyrics.sync, handler);
+  },
   // 切换开发者工具
   toggleDevTools: () => ipcRenderer.send(channel.window.toggleDevTools),
 };

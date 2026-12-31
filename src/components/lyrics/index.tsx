@@ -31,7 +31,18 @@ const timeTagPattern = /\[(\d{1,2}):(\d{1,2})(?:\.(\d{1,3}))?\]/g;
 const DEFAULT_FONT_SIZE = 20;
 const DEFAULT_OFFSET = 0;
 
-const Lyrics = ({ color, centered, showControls }: { color?: string; centered?: boolean; showControls?: boolean }) => {
+const Lyrics = ({
+  color,
+  centered,
+  showControls,
+  controlsExtra,
+}: {
+  color?: string;
+  centered?: boolean;
+  showControls?: boolean;
+  /** 附加到歌词控制列下方的额外按钮（与歌词控件同列竖排） */
+  controlsExtra?: React.ReactNode;
+}) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const rafIdRef = useRef<number | null>(null);
   const lineRefs = useRef<Record<number, HTMLDivElement | null>>({});
@@ -378,7 +389,7 @@ const Lyrics = ({ color, centered, showControls }: { color?: string; centered?: 
         </div>
 
         {showControls && (
-          <div className="text-foreground/80 pointer-events-none absolute right-6 bottom-6 flex flex-col items-center space-y-3 text-sm transition-opacity duration-200">
+          <div className="text-foreground/80 pointer-events-none absolute right-6 bottom-6 flex flex-col items-center gap-2 text-sm transition-opacity duration-200">
             <div className="pointer-events-auto">
               <FontSizeControl value={fontSize} onChange={handleFontSizeChange} onOpenChange={() => {}} />
             </div>
@@ -389,11 +400,16 @@ const Lyrics = ({ color, centered, showControls }: { color?: string; centered?: 
               <IconButton
                 type="button"
                 onPress={onOpenSearch}
+                aria-label="搜索歌词"
+                title="搜索歌词"
                 className="bg-foreground/20 text-foreground hover:bg-foreground/30 min-w-0 rounded-full text-xs font-semibold"
               >
                 <RiTBoxLine size={16} />
               </IconButton>
             </div>
+            {controlsExtra ? (
+              <div className="pointer-events-auto flex flex-col items-center gap-2">{controlsExtra}</div>
+            ) : null}
           </div>
         )}
       </div>

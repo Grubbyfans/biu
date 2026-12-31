@@ -6,6 +6,7 @@ import log from "electron-log/renderer";
 
 import CommentDrawer from "@/components/comment-drawer";
 import ConfirmModal from "@/components/confirm-modal";
+import DesktopLyricsSync from "@/components/desktop-lyrics-sync";
 import Fallback from "@/components/error-fallback";
 import FavoritesSelectModal from "@/components/favorites-select-modal";
 import FullScreenPlayer from "@/components/full-screen-player";
@@ -57,6 +58,7 @@ const Layout = () => {
       <PlayListDrawer />
       <FullScreenPlayer />
       <CommentDrawer />
+      <DesktopLyricsSync />
     </ErrorBoundary>
   );
 };

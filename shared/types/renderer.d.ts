@@ -13,6 +13,11 @@ declare global {
     createdTime?: number;
   }
 
+  interface DesktopLyricsPayload {
+    text: string;
+    translation?: string;
+  }
+
   interface ElectronAPI {
     /** 获取指定name的存储值 */
     getStore: <N extends StoreName>(name: N) => Promise<StoreDataMap[N] | undefined>;
@@ -118,6 +123,12 @@ declare global {
     scanLocalMusic: (dirs: string[]) => Promise<LocalMusicItem[]>;
     /** 删除本地音乐文件 */
     deleteLocalMusicFile: (filePath: string) => Promise<boolean>;
+    /** 开关桌面歌词窗口，返回开关后的状态 */
+    toggleDesktopLyrics: () => Promise<boolean>;
+    /** 同步当前歌词行到桌面歌词窗口 */
+    syncDesktopLyrics: (payload: DesktopLyricsPayload) => void;
+    /** 订阅桌面歌词窗口的歌词行更新 */
+    onDesktopLyricsUpdate: (cb: (payload: DesktopLyricsPayload) => void) => VoidFunction;
   }
 
   interface Window {

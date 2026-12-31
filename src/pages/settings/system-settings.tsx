@@ -279,6 +279,19 @@ export const SystemSettingsTab = ({
         />
       </div>
 
+      {/* 桌面歌词 */}
+      <div className="flex w-full items-center justify-between">
+        <div className="mr-6 space-y-1">
+          <div className="text-medium font-medium">桌面歌词</div>
+          <div className="text-sm text-zinc-500">在屏幕底部显示悬浮歌词，可拖动位置</div>
+        </div>
+        <Controller
+          control={control}
+          name="desktopLyricsEnabled"
+          render={({ field }) => <Switch disableAnimation isSelected={field.value} onValueChange={field.onChange} />}
+        />
+      </div>
+
       <Divider />
       <h2>下载</h2>
       <div className="flex w-full items-center justify-between">

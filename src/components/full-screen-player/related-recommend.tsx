@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { addToast, Spinner } from "@heroui/react";
 import {
+  RiCloseLine,
   RiExternalLinkLine,
   RiFileMusicLine,
   RiFileVideoLine,
@@ -15,6 +16,7 @@ import { formatNumber } from "@/common/utils/number";
 import { formatDuration } from "@/common/utils/time";
 import { formatUrlProtocol } from "@/common/utils/url";
 import ContextMenu, { type ContextMenuItem } from "@/components/context-menu";
+import IconButton from "@/components/icon-button";
 import Image from "@/components/image";
 import { getWebInterfaceArchiveRelated, type RelatedArchiveItem } from "@/service/web-interface-archive-related";
 import { useModalStore } from "@/store/modal";
@@ -25,6 +27,8 @@ interface RelatedRecommendProps {
   playItem: PlayData;
   /** 是否展开显示，仅展开时才请求数据 */
   isOpen: boolean;
+  /** 关闭面板回调 */
+  onClose?: () => void;
 }
 
 const MAX_RECOMMEND_COUNT = 8;
@@ -77,7 +81,7 @@ const getContextMenus = ({ isLogin }: { isLogin?: boolean }): ContextMenuItem[] 
   },
 ];
 
-const RelatedRecommend = ({ playItem, isOpen }: RelatedRecommendProps) => {
+const RelatedRecommend = ({ playItem, isOpen, onClose }: RelatedRecommendProps) => {
   const user = useUser(s => s.user);
   const [list, setList] = useState<RelatedArchiveItem[]>([]);
   const [loading, setLoading] = useState(false);
@@ -182,7 +186,7 @@ const RelatedRecommend = ({ playItem, isOpen }: RelatedRecommendProps) => {
 
   if (loading && !list.length) {
     return (
-      <div className="mx-auto flex h-24 w-full max-w-6xl items-center justify-center px-12">
+      <div className="flex h-40 w-[340px] items-center justify-center rounded-2xl bg-white/10 text-white ring-1 ring-white/12 backdrop-blur-md">
         <Spinner size="sm" label="加载相关推荐" />
       </div>
     );
@@ -191,24 +195,29 @@ const RelatedRecommend = ({ playItem, isOpen }: RelatedRecommendProps) => {
   if (!list.length) return null;
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-12">
-      <div className="mb-2 flex items-center justify-between">
+    <div className="flex max-h-[min(62vh,540px)] w-[340px] flex-col rounded-2xl bg-white/10 text-white ring-1 ring-white/12 backdrop-blur-md">
+      <div className="flex flex-none items-center justify-between border-b border-white/10 px-3 py-2">
         <h3 className="text-sm font-medium select-none">相关推荐</h3>
+        {onClose && (
+          <IconButton variant="flat" onPress={onClose} className="w-6 min-w-6" tooltip="关闭">
+            <RiCloseLine size={16} className="text-white/80" />
+          </IconButton>
+        )}
       </div>
-      <div className="grid grid-cols-4 gap-3 xl:grid-cols-4">
+      <div className="flex flex-1 flex-col gap-2 overflow-y-auto p-2">
         {list.map(item => {
           const cover = formatUrlProtocol(item.pic);
           return (
             <ContextMenu key={item.bvid} items={menus} onAction={key => handleAction(key, item)}>
               <button
                 type="button"
-                className="group flex w-full min-w-0 cursor-pointer items-center gap-2 rounded-md bg-black/20 p-2 text-left text-white/90 backdrop-blur-md transition-colors hover:bg-black/30"
+                className="group flex w-full min-w-0 flex-none cursor-pointer items-center gap-2 rounded-lg bg-black/20 p-1.5 text-left text-white/90 transition-colors hover:bg-black/30"
                 onClick={() => usePlayList.getState().play(toPlayItem(item))}
               >
-                <div className="relative h-16 w-28 flex-none overflow-hidden rounded-md">
+                <div className="relative h-14 w-24 flex-none overflow-hidden rounded-md">
                   <Image removeWrapper src={cover} width="100%" height="100%" className="object-cover" />
                   <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity group-hover:opacity-100">
-                    <RiPlayFill size={24} />
+                    <RiPlayFill size={22} />
                   </div>
                   {Boolean(item.duration) && (
                     <span className="absolute right-1 bottom-1 rounded bg-black/70 px-1 text-[10px] text-white">

@@ -9,6 +9,7 @@ import IconButton from "@/components/icon-button";
 import { getReplyMain, type ReplyItem } from "@/service/reply-wbi-main";
 import { useModalStore } from "@/store/modal";
 import { usePlayList } from "@/store/play-list";
+import { useUser } from "@/store/user";
 
 import CommentItem from "./comment-item";
 
@@ -28,6 +29,9 @@ const mergeUnique = (prev: ReplyItem[], next: ReplyItem[]) => {
 const CommentDrawer = () => {
   const isOpen = useModalStore(s => s.isCommentDrawerOpen);
   const setOpen = useModalStore(s => s.setCommentDrawerOpen);
+  const setLoginModalOpen = useModalStore(s => s.setLoginModalOpen);
+  const user = useUser(s => s.user);
+  const isLogin = Boolean(user?.isLogin);
   const playId = usePlayList(s => s.playId);
   const list = usePlayList(s => s.list);
   const playItem = useMemo(() => list.find(item => item.id === playId), [list, playId]);
@@ -102,7 +106,7 @@ const CommentDrawer = () => {
         if (requestId !== requestIdRef.current) return;
         setLoading(false);
       });
-  }, [isOpen, oid, mode, reloadKey]);
+  }, [isOpen, oid, mode, reloadKey, isLogin]);
 
   const loadMore = useCallback(async () => {
     if (!oid || loading || loadingMore || isEnd || !nextOffset) return;
@@ -131,6 +135,22 @@ const CommentDrawer = () => {
       }
     }
   }, [oid, mode, loading, loadingMore, isEnd, nextOffset]);
+
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const showGuestTip = !isLogin && total > comments.length;
+
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || isEnd || loading || loadingMore) return;
+
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        loadMore();
+      }
+    });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [isEnd, loading, loadingMore, loadMore]);
 
   const topSet = useMemo(() => new Set(topComments.map(item => item.rpid)), [topComments]);
   const mainComments = useMemo(() => comments.filter(item => !topSet.has(item.rpid)), [comments, topSet]);
@@ -212,9 +232,24 @@ const CommentDrawer = () => {
                 <CommentItem key={comment.rpid} comment={comment} oid={oid!} upMid={playItem?.ownerMid} />
               ))}
               {!isEnd ? (
-                <div className="flex justify-center py-3">
-                  <Button size="sm" variant="flat" isLoading={loadingMore} onPress={loadMore}>
-                    {loadingMore ? "加载中..." : "加载更多"}
+                <div ref={sentinelRef} className="flex min-h-12 items-center justify-center py-3">
+                  {loadingMore && <Spinner size="sm" />}
+                </div>
+              ) : showGuestTip ? (
+                <div className="flex flex-col items-center gap-2 py-4">
+                  <span className="text-default-500 text-center text-xs">
+                    游客模式仅可预览部分评论，登录后可查看全部 {formatNumber(total)} 条评论
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="flat"
+                    color="primary"
+                    onPress={() => {
+                      setOpen(false);
+                      setLoginModalOpen(true);
+                    }}
+                  >
+                    去登录
                   </Button>
                 </div>
               ) : (

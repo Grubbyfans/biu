@@ -6,7 +6,6 @@ import {
   DropdownMenu,
   DropdownItem,
   Avatar,
-  useDisclosure,
   addToast,
   type DropdownItemProps,
 } from "@heroui/react";
@@ -43,7 +42,8 @@ const UserCard = ({ onDropdownOpenChange }: UserCardProps) => {
   const navigate = useNavigate();
   const updateSettings = useSettings(s => s.update);
 
-  const { isOpen: isLoginModalOpen, onOpen: openLoginModal, onOpenChange: onLoginModalOpenChange } = useDisclosure();
+  const isLoginModalOpen = useModalStore(s => s.isLoginModalOpen);
+  const setLoginModalOpen = useModalStore(s => s.setLoginModalOpen);
 
   const onOpenConfirmModal = useModalStore(s => s.onOpenConfirmModal);
 
@@ -91,7 +91,7 @@ const UserCard = ({ onDropdownOpenChange }: UserCardProps) => {
       label: "登录",
       startContent: <RiLoginCircleLine size={18} />,
       hidden: user?.isLogin,
-      onPress: openLoginModal,
+      onPress: () => setLoginModalOpen(true),
     },
     {
       key: "profile",
@@ -187,7 +187,7 @@ const UserCard = ({ onDropdownOpenChange }: UserCardProps) => {
           )}
         </DropdownMenu>
       </Dropdown>
-      <Login isOpen={isLoginModalOpen} onOpenChange={onLoginModalOpenChange} />
+      <Login isOpen={isLoginModalOpen} onOpenChange={setLoginModalOpen} />
     </>
   );
 };

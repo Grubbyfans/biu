@@ -1,21 +1,20 @@
 import React, { useRef, useState, useEffect, useCallback } from "react";
 
-import { Tooltip, Slider } from "@heroui/react";
+import { Popover, PopoverContent, Slider, Tooltip } from "@heroui/react";
 import { RiVolumeDownLine, RiVolumeMuteLine, RiVolumeUpLine } from "@remixicon/react";
 
 import { usePlayList } from "@/store/play-list";
 
 import IconButton from "../icon-button";
 
-const Volume = () => {
+const Volume = ({ className }: { className?: string } = {}) => {
   const volume = usePlayList(s => s.volume);
   const isMuted = usePlayList(s => s.isMuted);
   const toggleMute = usePlayList(s => s.toggleMute);
   const setVolume = usePlayList(s => s.setVolume);
 
   const previousVolume = useRef(volume);
-  const [isTooltipOpen, setIsTooltipOpen] = useState(false);
-  const tooltipTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const sliderRef = useRef<HTMLDivElement | null>(null);
 
@@ -43,8 +42,6 @@ const Volume = () => {
     if (!isMuted) {
       previousVolume.current = volume;
       setVolume(0);
-      // 静音时关闭音量条
-      setIsTooltipOpen(false);
     } else {
       setVolume(previousVolume.current);
     }
@@ -62,19 +59,6 @@ const Volume = () => {
       toggleMute();
     }
 
-    // 显示音量条
-    setIsTooltipOpen(true);
-
-    // 清除之前的定时器
-    if (tooltipTimerRef.current) {
-      clearTimeout(tooltipTimerRef.current);
-    }
-
-    // 设置3秒后自动隐藏音量条
-    tooltipTimerRef.current = setTimeout(() => {
-      setIsTooltipOpen(false);
-    }, 3000);
-
     // 计算音量变化量，根据滚轮方向调整
     const delta = event.deltaY > 0 ? -0.05 : 0.05;
     let newVolume = volume + delta;
@@ -88,11 +72,10 @@ const Volume = () => {
     // 如果音量变为0，设置为静音状态
     if (newVolume === 0) {
       toggleMute();
-      setIsTooltipOpen(false);
     }
   }, []);
 
-  // 清理定时器
+  // 清理/绑定按钮上的滚轮监听
   useEffect(() => {
     const button = buttonRef.current;
     if (button) {
@@ -100,30 +83,35 @@ const Volume = () => {
     }
 
     return () => {
-      if (tooltipTimerRef.current) {
-        clearTimeout(tooltipTimerRef.current);
-      }
       if (button) {
         button.removeEventListener("wheel", onWheel);
       }
     };
   }, [onWheel]);
 
-  const tooltipId = "volume-tooltip";
-
   return (
-    <Tooltip
+    <Popover
       disableAnimation
-      id={tooltipId}
+      triggerRef={buttonRef as React.RefObject<HTMLElement>}
+      isOpen={isOpen}
+      onOpenChange={setIsOpen}
       placement="top"
-      delay={300}
+      offset={6}
       showArrow={false}
-      triggerScaleOnOpen={false}
-      shouldCloseOnBlur={false}
-      isOpen={isTooltipOpen}
-      onOpenChange={setIsTooltipOpen}
-      content={
-        <div ref={setSliderRef} className="flex items-center justify-center p-3">
+    >
+      <Tooltip content="音量" placement="top" delay={300} closeDelay={0} isDisabled={isOpen}>
+        <IconButton ref={buttonRef} className={className} aria-label="音量" onPress={() => setIsOpen(open => !open)}>
+          {isMuted ? (
+            <RiVolumeMuteLine size={18} />
+          ) : volume > 0.5 ? (
+            <RiVolumeUpLine size={18} />
+          ) : (
+            <RiVolumeDownLine size={18} />
+          )}
+        </IconButton>
+      </Tooltip>
+      <PopoverContent className="p-0">
+        <div ref={setSliderRef} className="flex flex-col items-center gap-1 p-3">
           <Slider
             disableAnimation
             aria-label="音量"
@@ -147,24 +135,17 @@ const Volume = () => {
               </span>
             }
           />
+          <IconButton
+            size="sm"
+            tooltip={isMuted ? "取消静音" : "静音"}
+            className="h-6 w-6 min-w-6 px-0"
+            onPress={onToggleMute}
+          >
+            {isMuted ? <RiVolumeMuteLine size={14} /> : <RiVolumeUpLine size={14} />}
+          </IconButton>
         </div>
-      }
-    >
-      <IconButton
-        ref={buttonRef}
-        onPress={onToggleMute}
-        aria-label={isMuted ? "取消静音" : "静音"}
-        aria-describedby={tooltipId}
-      >
-        {isMuted ? (
-          <RiVolumeMuteLine size={18} />
-        ) : volume > 0.5 ? (
-          <RiVolumeUpLine size={18} />
-        ) : (
-          <RiVolumeDownLine size={18} />
-        )}
-      </IconButton>
-    </Tooltip>
+      </PopoverContent>
+    </Popover>
   );
 };
 

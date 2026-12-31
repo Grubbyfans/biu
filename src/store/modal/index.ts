@@ -4,6 +4,7 @@ import { createCommentDrawerSlice, type CommentDrawerState } from "./comment-dra
 import { createConfirmModalSlice, type ConfirmModalState } from "./confirm-modal";
 import { createFavSelectModalSlice, type FavSelectModalState } from "./fav-select-modal";
 import { createFullScreenPlayerSlice, type FullScreenPlayerModalState } from "./full-screen-player";
+import { createLoginModalSlice, type LoginModalState } from "./login";
 import { createPlayListDrawerSlice, type PlayListDrawerState } from "./play-list-drawer";
 import { createReleaseNoteModalSlice, type ReleaseNoteModalState } from "./release-note-modal";
 import { createVideoPageDownloadModalSlice, type VideoPageDownloadModalState } from "./video-page-download-modal";
@@ -15,7 +16,8 @@ export const useModalStore = create<
     ReleaseNoteModalState &
     FullScreenPlayerModalState &
     PlayListDrawerState &
-    CommentDrawerState
+    CommentDrawerState &
+    LoginModalState
 >((...a) => ({
   ...createFavSelectModalSlice(...a),
   ...createConfirmModalSlice(...a),
@@ -24,4 +26,5 @@ export const useModalStore = create<
   ...createFullScreenPlayerSlice(...a),
   ...createPlayListDrawerSlice(...a),
   ...createCommentDrawerSlice(...a),
+  ...createLoginModalSlice(...a),
 }));

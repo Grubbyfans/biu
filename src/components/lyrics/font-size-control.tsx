@@ -40,6 +40,7 @@ const FontSizeControl = ({ value, min = 12, max = 48, onChange, onOpenChange }: 
           size="sm"
           variant="light"
           aria-label="调整字体大小"
+          title="调整字体大小"
           className="bg-foreground/20 text-foreground hover:bg-foreground/30 min-w-0 rounded-full text-sm font-semibold"
         >
           <RiFontSize size={16} />

@@ -32,6 +32,7 @@ const useSystemSettingsForm = () => {
     showSearchHistory,
     proxySettings,
     reportPlayHistory,
+    desktopLyricsEnabled,
   } = useSettings(
     useShallow(s => ({
       fontFamily: s.fontFamily,
@@ -50,6 +51,7 @@ const useSystemSettingsForm = () => {
       showSearchHistory: s.showSearchHistory,
       proxySettings: s.proxySettings,
       reportPlayHistory: s.reportPlayHistory,
+      desktopLyricsEnabled: s.desktopLyricsEnabled,
     })),
   );
   const updateSettings = useSettings(s => s.update);
@@ -84,6 +86,7 @@ const useSystemSettingsForm = () => {
         password: "",
       },
       reportPlayHistory,
+      desktopLyricsEnabled,
     },
   });
 
@@ -94,6 +97,10 @@ const useSystemSettingsForm = () => {
       updateSettings(patch);
       if (name === "proxySettings" && values.proxySettings && window.electron?.setProxySettings) {
         window.electron.setProxySettings(values.proxySettings as ProxySettings);
+      }
+      // 切换桌面歌词窗口显隐
+      if (name === "desktopLyricsEnabled" && window.electron?.toggleDesktopLyrics) {
+        window.electron.toggleDesktopLyrics();
       }
     });
     return () => subscription.unsubscribe();
